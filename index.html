@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Engram Eval — GCP Architecture</title>
+    <link rel="stylesheet" href="anubhav.css">
+</head>
+<body>
+<div class="stars"></div>
+
+<div class="page">
+
+  <!-- ═══ HEADER ═══ -->
+  <header>
+    <p class="eyebrow">GCP Cloud Architecture</p>
+    <h1>Engram Eval Framework</h1>
+    <p class="header-sub">Deployment architecture overview — Cloud Run + Cloud SQL + Artifact Registry</p>
+    <div class="pill-row">
+      <span class="pill pill-cyan">Project: greece-poc-innodata</span>
+      <span class="pill pill-violet">Region: us-central1</span>
+      <span class="pill pill-green">Branch: feat/gcp-deployment-1.0</span>
+      <span class="pill pill-yellow">~$35 / month</span>
+    </div>
+  </header>
+
+  <!-- ═══ MAIN ARCHITECTURE DIAGRAM ═══ -->
+  <section class="arch-section">
+    <p class="sec-title">System Architecture</p>
+
+    <div class="arch-canvas">
+
+      <!-- USER -->
+      <div class="tier-users">
+        <div class="svc svc-user">
+          <span class="svc-icon">🌐</span>
+          <div class="svc-name">End User Browser</div>
+          <div class="svc-tag">HTTPS · Any device</div>
+        </div>
+      </div>
+
+      <!-- arrow down -->
+      <div class="connector">
+        <div class="conn-line" style="height:32px;"></div>
+      </div>
+
+      <!-- GCP BOUNDARY -->
+      <div class="gcp-boundary">
+        <span class="gcp-label">GCP · greece-poc-innodata · us-central1</span>
+
+        <!-- FRONTEND -->
+        <div class="tier-frontend">
+          <div class="svc svc-fe">
+            <span class="svc-badge">LIVE</span>
+            <span class="svc-icon">⚛️</span>
+            <div class="svc-name">Cloud Run · Frontend</div>
+            <div class="svc-tag">Next.js · Port 3000 · min-instances=1</div>
+          </div>
+        </div>
+
+        <!-- arrow -->
+        <div class="connector">
+          <div class="conn-line" style="height:28px;background:linear-gradient(180deg,var(--violet) 0%,rgba(124,58,237,.2) 100%);"></div>
+        </div>
+        <div class="connector" style="margin-bottom:8px;">
+          <span style="font-size:.68rem;color:var(--muted);letter-spacing:.04em;">NEXT_PUBLIC_API_URL · REST / SSE</span>
+        </div>
+
+        <!-- BACKEND -->
+        <div class="tier-backend">
+          <div class="svc svc-be">
+            <span class="svc-badge" style="background:var(--yellow);color:#000;">DEPLOY</span>
+            <span class="svc-icon">🐍</span>
+            <div class="svc-name">Cloud Run · Backend</div>
+            <div class="svc-tag">FastAPI · Port 8080 · min-instances=1</div>
+          </div>
+        </div>
+
+        <!-- arrow -->
+        <div class="connector">
+          <div class="conn-line" style="height:28px;background:linear-gradient(180deg,var(--green) 0%,rgba(0,229,160,.2) 100%);"></div>
+        </div>
+        <div class="connector" style="margin-bottom:8px;">
+          <span style="font-size:.68rem;color:var(--muted);letter-spacing:.04em;">Cloud SQL Connector · pg8000</span>
+        </div>
+
+        <!-- DATABASE ROW -->
+        <div class="tier-data">
+          <div class="svc svc-db">
+            <span class="svc-badge svc-badge-warn">NEEDED</span>
+            <span class="svc-icon">🐘</span>
+            <div class="svc-name">Cloud SQL</div>
+            <div class="svc-tag">PostgreSQL 15 · db-f1-micro</div>
+          </div>
+        </div>
+
+        <!-- separator -->
+        <div style="height:1px;background:var(--border);margin:28px 0;opacity:.6;"></div>
+
+        <!-- DEVOPS ROW (build pipeline) -->
+        <div style="text-align:center;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:16px;">Build &amp; Deploy Pipeline</div>
+        <div class="devops-row">
+          <div class="svc svc-cb" style="min-width:150px;">
+            <span class="svc-icon" style="font-size:1.4rem;">🔨</span>
+            <div class="svc-name" style="font-size:.78rem;">Cloud Build</div>
+            <div class="svc-tag">gcloud builds submit</div>
+          </div>
+          <div class="devops-arrow">→</div>
+          <div class="svc svc-ar" style="min-width:150px;">
+            <span class="svc-icon" style="font-size:1.4rem;">📦</span>
+            <div class="svc-name" style="font-size:.78rem;">Artifact Registry</div>
+            <div class="svc-tag">cloud-run-source-deploy</div>
+          </div>
+          <div class="devops-arrow">→</div>
+          <div class="svc svc-fe" style="min-width:150px;">
+            <span class="svc-icon" style="font-size:1.4rem;">🚀</span>
+            <div class="svc-name" style="font-size:.78rem;">Cloud Run</div>
+            <div class="svc-tag">gcloud run deploy</div>
+          </div>
+        </div>
+
+      </div><!-- /gcp-boundary -->
+
+      <!-- legend -->
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green);"></div> Live on GCP</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--yellow);"></div> Ready to deploy</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--magenta);"></div> Blocked — needs admin</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--cyan);box-shadow:0 0 6px var(--cyan);"></div> Existing GCP infra</div>
+      </div>
+
+    </div><!-- /arch-canvas -->
+  </section>
+
+  <!-- ═══ BLOCKER ═══ -->
+  <div class="blocker-banner">
+    <div class="blocker-icon">🔴</div>
+    <div>
+      <div class="blocker-title">Current Blocker — Cloud SQL IAM Permission</div>
+      <div class="blocker-body">
+        Account <strong>achaudhary@innodata.com</strong> lacks <strong>roles/cloudsql.admin</strong> on project <strong>greece-poc-innodata</strong>.
+        Ask a GCP admin for one of:<br><br>
+        <strong>Option A (Recommended):</strong> Admin creates the Cloud SQL instance and shares the connection name + credentials.<br>
+        <strong>Option B:</strong> Admin grants <code>roles/cloudsql.admin</code> — then you create it yourself with the gcloud commands in the deployment plan.
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ REQUEST FLOW ═══ -->
+  <section class="flow-section">
+    <p class="sec-title">Live Request Flow</p>
+    <div style="background:linear-gradient(135deg,rgba(13,27,46,.9) 0%,rgba(6,13,26,.9) 100%);border:1px solid var(--border);border-radius:20px;padding:40px 32px;">
+      <div class="flow-steps">
+        <div class="flow-step">
+          <div class="step-num">1</div>
+          <div class="step-title">User Request</div>
+          <div class="step-desc">Browser hits Cloud Run Frontend URL over HTTPS</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num">2</div>
+          <div class="step-title">Next.js Serves UI</div>
+          <div class="step-desc">SSR or static page rendered. API calls use NEXT_PUBLIC_API_URL</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num">3</div>
+          <div class="step-title">FastAPI Backend</div>
+          <div class="step-desc">REST endpoints & SSE streams. Reads env vars for DB creds</div>
+        </div>
+        <div class="flow-step">
+          <div class="step-num">4</div>
+          <div class="step-title">Cloud SQL</div>
+          <div class="step-desc">PostgreSQL 15 via Cloud SQL Python Connector (pg8000). No public IP</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ BUILD PIPELINE ═══ -->
+  <section class="pipeline-section">
+    <p class="sec-title">Build &amp; Deploy Pipeline</p>
+    <div class="pipeline">
+      <div class="pipeline-phases">
+
+        <div class="phase-card phase-local">
+          <div class="phase-icon">💻</div>
+          <div class="phase-title" style="color:var(--cyan);">Local Dev</div>
+          <ul class="phase-items">
+            <li>Next.js on :3000</li>
+            <li>FastAPI on :8000</li>
+            <li>SQLite database</li>
+            <li>USE_CLOUD_SQL=false</li>
+          </ul>
+        </div>
+
+        <div class="phase-card phase-build">
+          <div class="phase-icon">🔨</div>
+          <div class="phase-title" style="color:var(--magenta);">Cloud Build</div>
+          <ul class="phase-items">
+            <li>gcloud builds submit</li>
+            <li>Docker multi-stage build</li>
+            <li>No secrets baked in</li>
+            <li>.dockerignore guards .env</li>
+          </ul>
+        </div>
+
+        <div class="phase-card phase-store">
+          <div class="phase-icon">📦</div>
+          <div class="phase-title" style="color:var(--yellow);">Artifact Registry</div>
+          <ul class="phase-items">
+            <li>us-central1-docker.pkg.dev</li>
+            <li>cloud-run-source-deploy repo</li>
+            <li>engram-backend:latest</li>
+            <li>engram-frontend:latest</li>
+          </ul>
+        </div>
+
+        <div class="phase-card phase-deploy">
+          <div class="phase-icon">🚀</div>
+          <div class="phase-title" style="color:var(--violet);">Cloud Run Deploy</div>
+          <ul class="phase-items">
+            <li>gcloud run deploy</li>
+            <li>min-instances=1 (no cold start)</li>
+            <li>Env vars injected at deploy time</li>
+            <li>Cloud SQL sidecar attached</li>
+          </ul>
+        </div>
+
+        <div class="phase-card phase-live">
+          <div class="phase-icon">✅</div>
+          <div class="phase-title" style="color:var(--green);">Live on GCP</div>
+          <ul class="phase-items">
+            <li>Public HTTPS URLs</li>
+            <li>Auto-scales on demand</li>
+            <li>USE_CLOUD_SQL=true</li>
+            <li>PostgreSQL in production</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ ENV VARS ═══ -->
+  <section class="env-section">
+    <p class="sec-title">Environment Variables</p>
+    <div class="env-grid">
+
+      <div class="env-card">
+        <div class="env-card-title fe">Frontend — Cloud Run Env Vars</div>
+        <div class="env-row">
+          <div class="env-key">NEXT_PUBLIC_API_URL</div>
+          <div class="env-val">https://engram-backend-xxxx-uc.a.run.app<br><em>← backend URL from Step 2 output</em></div>
+        </div>
+        <div class="env-row">
+          <div class="env-key">NODE_ENV</div>
+          <div class="env-val">production (set in Dockerfile)</div>
+        </div>
+        <div class="env-row">
+          <div class="env-key">PORT</div>
+          <div class="env-val">3000 (set in Dockerfile)</div>
+        </div>
+        <div class="env-row">
+          <div class="env-key">HOSTNAME</div>
+          <div class="env-val">0.0.0.0 (set in Dockerfile)</div>
+        </div>
+      </div>
+
+      <div class="env-card">
+        <div class="env-card-title be">Backend — Cloud Run Env Vars</div>
+        <div class="env-row">
+          <div class="env-key">USE_CLOUD_SQL</div>
+          <div class="env-val">true</div>
+        </div>
+        <div class="env-row">
+          <div class="env-key">CLOUD_SQL_INSTANCE</div>
+          <div class="env-val">greece-poc-innodata:us-central1:engram-db</div>
+        </div>
+        <div class="env-row">
+          <div class="env-key">DB_USER</div>
+          <div class="env-val">engram_user</div>
+        </div>
+        <div class="env-row">
+          <div class="env-key">DB_PASSWORD</div>
+          <div class="env-val">your-strong-password</div>
+        </div>
+        <div class="env-row">
+          <div class="env-key">DB_NAME</div>
+          <div class="env-val">engram_eval</div>
+        </div>
+        <div class="env-row">
+          <div class="env-key">GOOGLE_API_KEY</div>
+          <div class="env-val">your-gemini-api-key</div>
+        </div>
+        <div class="env-row">
+          <div class="env-key">JWT_SECRET_KEY</div>
+          <div class="env-val">your-jwt-secret</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ COST TABLE ═══ -->
+  <section class="cost-section">
+    <p class="sec-title">Monthly Cost Estimate</p>
+    <div class="cost-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>GCP Service</th>
+            <th>Config</th>
+            <th>Status</th>
+            <th style="text-align:right;">Est. Cost</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Cloud Run — Frontend</td>
+            <td>min-instances=1 · us-central1</td>
+            <td><span class="badge-needed">Ready to deploy</span></td>
+            <td style="text-align:right;">~$10/mo</td>
+          </tr>
+          <tr>
+            <td>Cloud Run — Backend</td>
+            <td>min-instances=1 · us-central1</td>
+            <td><span class="badge-needed">Ready to deploy</span></td>
+            <td style="text-align:right;">~$15/mo</td>
+          </tr>
+          <tr>
+            <td>Cloud SQL</td>
+            <td>PostgreSQL 15 · db-f1-micro · us-central1</td>
+            <td><span class="badge-block">Blocked — needs admin</span></td>
+            <td style="text-align:right;">~$9/mo</td>
+          </tr>
+          <tr>
+            <td>Artifact Registry</td>
+            <td>cloud-run-source-deploy · already exists</td>
+            <td><span class="badge-live">Live ✓</span></td>
+            <td style="text-align:right;">~$1/mo</td>
+          </tr>
+          <tr>
+            <td colspan="3"><strong>Total</strong></td>
+            <td style="text-align:right;"><strong>~$35/mo</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══ CHECKLIST ═══ -->
+  <section class="checklist-section">
+    <p class="sec-title">Deployment Readiness</p>
+    <div class="checklist">
+      <div class="check-item done">
+        <div class="check-icon">✅</div>
+        <div class="check-text"><strong>Dual-mode database</strong>SQLite locally, Cloud SQL on GCP — db_migrate.py fully updated</div>
+      </div>
+      <div class="check-item done">
+        <div class="check-icon">✅</div>
+        <div class="check-text"><strong>Backend Dockerfile</strong>Python image with requirements, non-root user, port 8080</div>
+      </div>
+      <div class="check-item done">
+        <div class="check-icon">✅</div>
+        <div class="check-text"><strong>Frontend Dockerfile</strong>Multi-stage Node.js build with Next.js standalone output</div>
+      </div>
+      <div class="check-item done">
+        <div class="check-icon">✅</div>
+        <div class="check-text"><strong>next.config.ts</strong>output: "standalone" added for Docker compatibility</div>
+      </div>
+      <div class="check-item done">
+        <div class="check-icon">✅</div>
+        <div class="check-text"><strong>.dockerignore files</strong>.env and secrets excluded from both images</div>
+      </div>
+      <div class="check-item done">
+        <div class="check-icon">✅</div>
+        <div class="check-text"><strong>Artifact Registry</strong>cloud-run-source-deploy already exists in us-central1</div>
+      </div>
+      <div class="check-item todo">
+        <div class="check-icon">⚠️</div>
+        <div class="check-text"><strong>Fix hardcoded localhost:8000</strong>frontend/lib/api.ts &amp; RubricBuilderPage.tsx — 2 lines to change</div>
+      </div>
+      <div class="check-item block">
+        <div class="check-icon">🔴</div>
+        <div class="check-text"><strong>Cloud SQL instance</strong>Needs GCP admin to create or grant roles/cloudsql.admin</div>
+      </div>
+      <div class="check-item todo">
+        <div class="check-icon">⏳</div>
+        <div class="check-text"><strong>Deploy backend first</strong>Run gcloud builds submit + gcloud run deploy for backend</div>
+      </div>
+      <div class="check-item todo">
+        <div class="check-icon">⏳</div>
+        <div class="check-text"><strong>Deploy frontend</strong>Inject backend URL as NEXT_PUBLIC_API_URL, then deploy frontend</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="footer">
+    <p>Created with ❤️ by Anubhav </p>
+  </footer>
+
+</div><!-- /page -->
+</body>
+</html>
